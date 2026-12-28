@@ -172,16 +172,34 @@ def api_download():
         extra = {"merge_output_format": "mp4"}
         ext = "mp4"
 
-    opts = ydl_opts({
-        "format": fmt,
-        "outtmpl": os.path.join(tmpdir, "%(title).80s.%(ext)s"),
-        "max_filesize": MAX_FILESIZE_MB * 1024 * 1024,
-        **extra,
-    })
+    last_err = None
+    path = None
+    for client in (None, "android_vr", "ios", "tv", "mweb"):
+        opts = ydl_opts({
+            "format": fmt,
+            "outtmpl": os.path.join(tmpdir, "%(title).80s.%(ext)s"),
+            "max_filesize": MAX_FILESIZE_MB * 1024 * 1024,
+            "fragment_retries": 5,
+            **extra,
+        })
+        if client:
+            opts["extractor_args"] = {
+                **opts.get("extractor_args", {}),
+                "youtube": {"player_client": [client]},
+            }
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=True)
+                path = ydl.prepare_filename(info)
+            break
+        except Exception as e:
+            last_err = e
+            path = None
+            for f in os.listdir(tmpdir):
+                os.remove(os.path.join(tmpdir, f))
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-            path = ydl.prepare_filename(info)
+        if path is None:
+            raise last_err or RuntimeError("download failed")
         if kind == "mp3":
             path = os.path.splitext(path)[0] + ".mp3"
         elif not path.endswith(".mp4"):
