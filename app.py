@@ -65,6 +65,7 @@ def ydl_opts(extra=None):
         "socket_timeout": 30,
         "retries": 3,
         "extractor_args": {"youtubepot-bgutilhttp": {"base_url": [os.getenv("POT_PROVIDER_URL", "http://host.docker.internal:4416")]}},
+        "proxy": os.getenv("YT_PROXY", "socks5://host.docker.internal:1080"),
     }
     if extra:
         opts.update(extra)
