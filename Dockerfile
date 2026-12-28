@@ -9,4 +9,4 @@ COPY templates ./templates
 ENV PORT=8000
 EXPOSE 8000
 HEALTHCHECK CMD curl -f http://localhost:8000/healthz || exit 1
-CMD ["gunicorn", "-w", "2", "--threads", "4", "--timeout", "600", "-b", "0.0.0.0:8000", "app:app"]
+CMD ["sh","-c","gunicorn -w 2 --threads 4 --timeout 600 -b 0.0.0.0:${PORT:-8000} app:app"]
