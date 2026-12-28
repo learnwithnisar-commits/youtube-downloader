@@ -64,6 +64,7 @@ def ydl_opts(extra=None):
         "noplaylist": True,
         "socket_timeout": 30,
         "retries": 3,
+        "extractor_args": {"youtubepot-bgutilhttp": {"base_url": [os.getenv("POT_PROVIDER_URL", "http://host.docker.internal:4416")]}},
     }
     if extra:
         opts.update(extra)
